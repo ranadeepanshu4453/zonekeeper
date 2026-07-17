@@ -102,62 +102,6 @@ curl "http://localhost:8000/health"
 For a zone that does observe DST (e.g. `America/New_York`), `hasDayLightSaving` is
 `true` and `dstInterval` contains the UTC instants of this year's DST start/end.
 
-## Error Format
-
-All errors — validation failures, unknown timezones, ocean coordinates with no
-resolvable zone — return a consistent envelope instead of a raw framework error:
-
-```json
-{
-    "success": false,
-    "error": {
-        "code": "INVALID_COORDINATES",
-        "message": "Latitude must be between -90 and 90."
-    }
-}
-```
-
-| Code | HTTP Status | Meaning |
-|---|---|---|
-| `VALIDATION_ERROR` | 422 | Query parameter failed validation |
-| `INVALID_TIMEZONE` | 400 | Timezone name is not a known IANA identifier |
-| `OCEAN_COORDINATES` | 404 | No timezone resolvable for the given coordinates |
-| `TIMEZONE_NOT_FOUND` | 404 | (reserved for future use) |
-| `INTERNAL_SERVER_ERROR` | 500 | Unexpected server error |
-
-## Project Structure
-
-```
-time-api/
-├── app/
-│   ├── api/v1/
-│   │   ├── endpoints/
-│   │   │   ├── time.py        # /api/Time/*
-│   │   │   ├── timezone.py    # /api/TimeZone/*
-│   │   │   └── health.py      # /health
-│   │   └── router.py          # aggregates endpoint routers
-│   ├── core/
-│   │   ├── config.py          # pydantic-settings, env-driven
-│   │   ├── exceptions.py      # typed exceptions + handlers
-│   │   └── logger.py
-│   ├── services/
-│   │   └── timezone_service.py   # ALL business logic lives here
-│   ├── schemas/
-│   │   ├── request_models.py
-│   │   └── response_models.py
-│   ├── utils/
-│   │   ├── datetime_utils.py  # DST interval detection, offsets
-│   │   └── offset_utils.py
-│   └── main.py
-├── tests/
-│   ├── test_endpoints.py      # HTTP-level tests
-│   └── test_timezone_service.py  # service-level unit tests
-├── run.bat                    # Windows quick start
-├── run.sh                     # macOS/Linux quick start
-├── requirements.txt
-└── README.md
-```
-
 Request flow is always:
 
 ```
@@ -203,15 +147,6 @@ happy path.
 All configuration is optional and environment-variable driven (prefix
 `TIMEAPI_`). See `.env.example`. Defaults work out of the box with zero
 configuration.
-
-## Roadmap
-
-- **Phase 2** — time conversion, UTC-offset endpoint, DST interval as its own
-  endpoint, `/api/TimeZone/validate`
-- **Phase 3** — sunrise/sunset, moon phase, holiday calendar, ISO week,
-  Unix timestamp utilities
-- **Phase 4** — Redis caching, rate limiting, Prometheus metrics, containerization
-- **Phase 5** — multi-region deployment, API keys, client SDKs
 
 ## License
 
